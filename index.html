@@ -166,15 +166,15 @@
                         <span id="lobby-kelas-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Kelas 1 SD</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <button type="button" id="btn-start-mandiri" class="text-left bg-white rounded-3xl p-5 soft-shadow hover:shadow-lg hover:-translate-y-0.5 transition flex items-start gap-4 border border-white hover:border-indigo-200">
-                            <div class="w-16 h-16 shrink-0 rounded-2xl bg-sky-50 text-3xl flex items-center justify-center">➗</div>
+                        <button type="button" id="btn-start-mandiri" class="text-left bg-white rounded-3xl p-5 soft-shadow hover:shadow-lg hover:-translate-y-0.5 transition flex items-start gap-4 border border-white hover:border-emerald-200">
+                            <div class="w-16 h-16 shrink-0 rounded-2xl bg-emerald-50 text-3xl flex items-center justify-center">➗</div>
                             <div class="flex-1 min-w-0">
-                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-bold mb-1.5">
-                                    20 Soal Acak • Bulat Tanpa Sisa
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold mb-1.5">
+                                    20 Soal • Tanpa Timer (Bebas)
                                 </span>
-                                <h4 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">Latihan Mandiri Pembagian</h4>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">Latihan Mandiri</h4>
                                 <p id="lobby-desc-mandiri" class="text-xs text-slate-500 mt-1">
-                                    20 soal pembagian bulat tanpa sisa sesuai jenjang kelasmu untuk melatih ketelitian berhitung.
+                                    Mengerjakan dengan santai tanpa batas waktu dan bebas kembali ke soal sebelumnya.
                                 </p>
                             </div>
                         </button>
@@ -183,11 +183,11 @@
                             <div class="w-16 h-16 shrink-0 rounded-2xl bg-violet-50 text-3xl flex items-center justify-center">⚡</div>
                             <div class="flex-1 min-w-0">
                                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[11px] font-bold mb-1.5">
-                                    20 Soal • Mode Evaluasi
+                                    20 Soal • Pakai Timer (<span id="lobby-cepat-dur">5</span> dtk/soal)
                                 </span>
-                                <h4 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">Tantangan Cepat Pembagian</h4>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">Latihan Cepat Mencongak</h4>
                                 <p class="text-xs text-slate-500 mt-1">
-                                    Uji kecepatan dan ketepatanmu menyelesaikan 20 soal pembagian bulat secara cepat.
+                                    Tantangan berbatas waktu. Tidak bisa kembali ke soal sebelumnya setelah lanjut.
                                 </p>
                             </div>
                         </button>
@@ -216,22 +216,29 @@
                     </div>
 
                     <div class="mb-6">
-                        <div class="flex justify-between text-xs font-bold mb-1.5">
-                            <span class="text-slate-500">Sisa Waktu</span>
-                            <span id="quiz-timer-text" class="text-indigo-600">5.0 dtk</span>
+                        <!-- Mode Latihan Mandiri: Bebas / Tanpa Timer -->
+                        <div id="quiz-free-banner" class="hidden py-2.5 px-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold text-center">
+                            🌿 Mode Latihan Mandiri — Bebas / Tanpa Timer (Kerjakan dengan santai!)
                         </div>
-                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="quiz-timer-bar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 100%;"></div>
+                        <!-- Mode Latihan Cepat: Countdown Timer -->
+                        <div id="quiz-timer-container" class="hidden">
+                            <div class="flex justify-between text-xs font-bold mb-1.5">
+                                <span class="text-slate-500">⏱️ Sisa Waktu (Latihan Cepat)</span>
+                                <span id="quiz-timer-text" class="text-indigo-600">5.0 dtk</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="quiz-timer-bar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 100%;"></div>
+                            </div>
                         </div>
                     </div>
 
                     <div class="bg-gradient-to-br from-teal-50 to-sky-50 rounded-3xl py-8 px-4 text-center border border-teal-100 mb-6">
-                        <p class="text-xs font-bold text-teal-600 uppercase tracking-widest mb-2">Hitung Cepat!</p>
+                        <p class="text-xs font-bold text-teal-600 uppercase tracking-widest mb-2">Hitung dengan Teliti!</p>
                         <h2 id="quiz-question" class="text-3xl sm:text-5xl font-extrabold text-slate-800 tracking-wide">12 ÷ 3 = ?</h2>
                     </div>
 
                     <!-- Pilihan Ganda A/B/C/D -->
-                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
 
                     <!-- Navigasi Nomor 1–20 -->
                     <div class="mt-6 pt-4 border-t border-slate-100 space-y-3">
@@ -243,6 +250,9 @@
                             Selesai &amp; Simpan Nilai ✅
                         </button>
                         <div id="quiz-nav-grid" class="grid grid-cols-10 gap-1.5"></div>
+                        <p id="quiz-lock-note" class="hidden text-[11px] text-center text-rose-500 font-semibold">
+                            🔒 Pada mode Latihan Cepat Mencongak, kamu tidak bisa kembali ke soal sebelumnya.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -250,7 +260,8 @@
             <!-- 4. HASIL AKHIR SISWA -->
             <section id="view-result" class="hidden w-full max-w-xl bg-white rounded-3xl p-6 sm:p-8 card-shadow animate-pop text-center">
                 <div class="text-5xl mb-2">🎉</div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-5">Latihan Selesai!</h2>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Latihan Selesai!</h2>
+                <p id="res-mode-label" class="text-xs font-bold text-indigo-600 mb-5">Latihan Mandiri</p>
                 <div class="grid grid-cols-3 gap-3 mb-6">
                     <div class="bg-indigo-50 rounded-2xl p-4"><p class="text-xs font-bold text-indigo-600">Nilai Akhir</p><p id="res-score" class="text-3xl font-bold text-indigo-900 mt-1">0</p></div>
                     <div class="bg-emerald-50 rounded-2xl p-4"><p class="text-xs font-bold text-emerald-600">Benar</p><p id="res-correct" class="text-3xl font-bold text-emerald-700 mt-1">0</p></div>
@@ -461,22 +472,18 @@
                 <!-- TAB 4: + Tambah Soal & Pengaturan -->
                 <div id="admin-tab-manage" class="admin-panel hidden space-y-5">
                     <div class="bg-white rounded-3xl p-5 sm:p-6 soft-shadow">
-                        <h3 class="text-base font-bold text-slate-800 mb-4">⏱️ Pengaturan Durasi Kuis</h3>
+                        <h3 class="text-base font-bold text-slate-800 mb-1">⏱️ Pengaturan Durasi (Khusus Latihan Cepat Mencongak)</h3>
+                        <p class="text-xs text-slate-500 mb-4">
+                            ℹ️ Pengaturan durasi di bawah ini <b>hanya berlaku untuk mode Latihan Cepat Mencongak</b>. Mode <b>Latihan Mandiri selalu bebas tanpa timer</b>.
+                        </p>
                         <form id="form-quiz-settings" class="max-w-md space-y-4">
-                            <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
-                                <input type="checkbox" id="setting-disable-timer" class="w-5 h-5 accent-indigo-600 rounded">
-                                <div>
-                                    <span class="block text-sm font-bold text-slate-800">Nonaktifkan Durasi (∞)</span>
-                                    <span class="block text-xs text-slate-500">Siswa dapat menjawab soal tanpa batas waktu.</span>
-                                </div>
-                            </label>
                             <div id="setting-duration-wrapper">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Durasi per Soal (detik)</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Durasi per Soal Latihan Cepat (detik)</label>
                                 <input type="number" id="setting-duration" min="3" max="120" value="5" required
                                     class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-center text-lg">
                             </div>
                             <button type="submit" class="w-full py-3 rounded-xl btn-purple-indigo text-white font-bold text-sm shadow-sm">
-                                Simpan Pengaturan Durasi
+                                Simpan Durasi Latihan Cepat
                             </button>
                         </form>
                     </div>
@@ -542,6 +549,63 @@
     <!-- Toast Notification -->
     <div id="modal-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold">
         <span id="modal-toast-text"></span>
+    </div>
+
+    <!-- MODAL VERIFIKASI 1 LANGKAH SEBELUM MULAI MENGERJAKAN -->
+    <div id="modal-verify" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl card-shadow overflow-hidden animate-pop">
+            <div class="header-gradient px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold leading-tight">Verifikasi Sebelum Mulai</h3>
+                    <p id="verify-subtitle" class="text-xs text-sky-100 mt-0.5">Konfirmasi Identitas &amp; Aturan Pengerjaan</p>
+                </div>
+                <button type="button" id="btn-verify-close" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold transition">×</button>
+            </div>
+
+            <div id="verify-step-1" class="p-6 space-y-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-sm">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Nama Siswa</span>
+                        <span id="v-nama" class="font-bold text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">NISN</span>
+                        <span id="v-nisn" class="font-mono font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Kelas</span>
+                        <span id="v-kelas" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <hr class="border-slate-200">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Mode Latihan</span>
+                        <span id="v-mode" class="font-bold text-indigo-600 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Jumlah Soal</span>
+                        <span class="font-bold text-slate-800">20 Soal</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Aturan Waktu</span>
+                        <span id="v-timer-rule" class="font-bold text-emerald-600 text-right">-</span>
+                    </div>
+                </div>
+                <div id="v-rule-note" class="text-xs rounded-xl p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 leading-relaxed">
+                    🌿 Kamu dapat mengerjakan dengan santai tanpa batas waktu dan bebas kembali ke soal sebelumnya.
+                </div>
+                <div class="text-xs rounded-xl p-3 bg-rose-50 border border-rose-200 text-rose-800 leading-relaxed font-semibold">
+                    ⚠️ Konsekuensi: Apabila kamu sudah mulai mengerjakan, kamu <b>tidak dapat kembali ke halaman awal</b> sebelum menyelesaikan semua 20 soal.
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" id="btn-verify-cancel" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="button" id="btn-verify-start" class="flex-1 py-3 rounded-xl btn-blue-purple text-white font-bold text-sm shadow-sm transition">
+                        Mulai Kerjakan Soal 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL VERIFIKASI 2 LANGKAH: RESET SELURUH NILAI -->
@@ -746,10 +810,11 @@
             document.getElementById('lobby-nisn').textContent = playerProfile.nisn;
             document.getElementById('lobby-kelas').textContent = playerProfile.kelas;
             document.getElementById('lobby-kelas-badge').textContent = `Kelas ${playerProfile.kelas} SD`;
+            const durEl = document.getElementById('lobby-cepat-dur');
+            if (durEl) durEl.textContent = quizDuration;
             const desc = playerProfile.level === '1-2' ? 'pembagian sederhana bulat tanpa sisa' : (playerProfile.level === '3-4' ? 'pembagian menengah bulat tanpa sisa' : 'pembagian lanjutan bulat tanpa sisa');
-            document.getElementById('lobby-desc-mandiri').textContent = `20 soal ${desc} sesuai jenjang kelasmu.`;
+            document.getElementById('lobby-desc-mandiri').textContent = `20 soal ${desc}. Bebas tanpa batas waktu dan bisa kembali ke soal sebelumnya.`;
 
-            // Peringkat Kelasku
             const sameClass = allScores.filter(s => String(s.kelas) === String(playerProfile.kelas));
             const map = new Map();
             sameClass.forEach(s => {
@@ -774,8 +839,9 @@
                         <p class="text-xl font-bold text-sky-600 leading-none">${r.avg}</p>
                         <p class="text-[11px] text-slate-400 mt-0.5">Rata-rata</p>
                     </div>
-                </div>`).join('') || '<p class="text-sm text-slate-400 text-center py-4">Belum ada peringkat untuk kelas ini.</p>';
+                </div>`).join('') || '<p class="text-sm text-slate-400 text-center py-4">Belum ada peringkat untuk kelas ini. Jadilah yang pertama!</p>';
         }
+
         document.getElementById('btn-siswa-home').onclick = () => { renderStudentHome(); showView('lobby'); };
         document.getElementById('btn-logout-siswa').onclick = () => { playerProfile = null; clearInterval(timerInterval); showView('register'); };
 
@@ -826,38 +892,102 @@
             document.getElementById('filter-kelas').value = m ? m[1] : 'ALL';
             document.getElementById('ranking-filter-kelas').value = m ? m[1] : 'ALL';
             document.getElementById('setting-duration').value = quizDuration;
-            document.getElementById('setting-disable-timer').checked = timerDisabled;
-            document.getElementById('setting-duration-wrapper').classList.toggle('opacity-50', timerDisabled);
-            document.getElementById('setting-duration').disabled = timerDisabled;
             renderAdminAll();
             showView('admin');
         });
         document.getElementById('btn-admin-exit').onclick = () => showView('register');
 
+        // ============================================================
+        // MODAL VERIFIKASI 1 LANGKAH & LOGIKA KUIS
+        // ============================================================
+        const isFastMode = () => currentQuizMode === 'Latihan Cepat Mencongak';
+        let pendingQuizMode = 'Latihan Mandiri';
+
+        function openVerifyModal(modeLabel) {
+            if (!playerProfile) return;
+            pendingQuizMode = modeLabel;
+            const fast = modeLabel === 'Latihan Cepat Mencongak';
+
+            document.getElementById('v-nama').textContent = playerProfile.fullName;
+            document.getElementById('v-nisn').textContent = playerProfile.nisn;
+            document.getElementById('v-kelas').textContent = `Kelas ${playerProfile.kelas} SD`;
+            document.getElementById('v-mode').textContent = modeLabel;
+            document.getElementById('v-mode').className = fast ? 'font-bold text-violet-600 text-right' : 'font-bold text-emerald-600 text-right';
+            document.getElementById('v-timer-rule').textContent = fast ? `Timer ${quizDuration} detik/soal` : 'Bebas / Tanpa Timer';
+            document.getElementById('v-timer-rule').className = fast ? 'font-bold text-violet-600 text-right' : 'font-bold text-emerald-600 text-right';
+
+            const ruleNote = document.getElementById('v-rule-note');
+            if (fast) {
+                ruleNote.className = 'text-xs rounded-xl p-3 bg-violet-50 border border-violet-200 text-violet-800 leading-relaxed';
+                ruleNote.textContent = `⚡ Mode ini menggunakan batas waktu ${quizDuration} detik per soal. Tombol Sebelumnya disembunyikan dan kamu tidak bisa kembali ke soal yang sudah dilewati.`;
+            } else {
+                ruleNote.className = 'text-xs rounded-xl p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 leading-relaxed';
+                ruleNote.textContent = '🌿 Kamu dapat mengerjakan dengan santai tanpa batas waktu dan bebas kembali ke soal sebelumnya.';
+            }
+
+            document.getElementById('modal-verify').classList.remove('hidden');
+        }
+
+        function closeVerifyModal() {
+            document.getElementById('modal-verify').classList.add('hidden');
+        }
+
+        document.getElementById('btn-verify-close').onclick = closeVerifyModal;
+        document.getElementById('btn-verify-cancel').onclick = closeVerifyModal;
+        document.getElementById('btn-verify-start').onclick = () => {
+            closeVerifyModal();
+            startQuiz(pendingQuizMode);
+        };
+
         // Kuis
         function startQuiz(modeLabel) {
             currentQuizMode = modeLabel;
-            document.getElementById('quiz-mode-badge').textContent = modeLabel;
+            const badge = document.getElementById('quiz-mode-badge');
+            badge.textContent = modeLabel;
+            badge.className = isFastMode()
+                ? 'px-3 py-1 rounded-xl bg-violet-100 text-violet-700 font-bold text-xs'
+                : 'px-3 py-1 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs';
             quizQuestions = buildQuizSession(playerProfile.level);
             quizIndex = 0;
             showView('quiz'); renderQ();
         }
-        document.getElementById('btn-start-mandiri').onclick = () => startQuiz('Latihan Mandiri Pembagian');
-        document.getElementById('btn-start-cepat').onclick = () => startQuiz('Tantangan Cepat Pembagian');
+        document.getElementById('btn-start-mandiri').onclick = () => openVerifyModal('Latihan Mandiri');
+        document.getElementById('btn-start-cepat').onclick = () => openVerifyModal('Latihan Cepat Mencongak');
 
         function renderQuizNav() {
+            const fast = isFastMode();
             const grid = document.getElementById('quiz-nav-grid');
+            const prevBtn = document.getElementById('btn-quiz-prev');
+            const lockNote = document.getElementById('quiz-lock-note');
+
+            prevBtn.classList.toggle('hidden', fast);
+            lockNote.classList.toggle('hidden', !fast);
+
             grid.innerHTML = quizQuestions.map((q, i) => {
                 let cls = 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50';
+                const locked = fast && i < quizIndex;
                 if (i === quizIndex) cls = 'bg-indigo-600 text-white border-indigo-700';
                 else if (q.userIdx !== null) cls = 'bg-sky-100 text-sky-800 border-sky-300';
-                return `<button type="button" data-idx="${i}" class="quiz-nav-btn py-1.5 rounded-lg border font-bold text-xs transition ${cls}">${i + 1}</button>`;
+                if (locked) cls = 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed';
+                return `<button type="button" data-idx="${i}" ${locked ? 'disabled' : ''} class="quiz-nav-btn py-1.5 rounded-lg border font-bold text-xs transition ${cls}">${i + 1}</button>`;
             }).join('');
-            grid.querySelectorAll('.quiz-nav-btn').forEach(b => b.onclick = () => { clearInterval(timerInterval); quizIndex = Number(b.dataset.idx); renderQ(); });
-            document.getElementById('btn-quiz-prev').disabled = quizIndex === 0;
+            grid.querySelectorAll('.quiz-nav-btn').forEach(b => {
+                if (b.disabled) return;
+                b.onclick = () => {
+                    const target = Number(b.dataset.idx);
+                    if (fast && target < quizIndex) return;
+                    clearInterval(timerInterval);
+                    quizIndex = target;
+                    renderQ();
+                };
+            });
+            prevBtn.disabled = quizIndex === 0;
             document.getElementById('btn-quiz-next').disabled = quizIndex >= quizQuestions.length - 1;
         }
-        document.getElementById('btn-quiz-prev').onclick = () => { if (quizIndex > 0) { clearInterval(timerInterval); quizIndex--; renderQ(); } };
+        document.getElementById('btn-quiz-prev').onclick = () => {
+            if (isFastMode()) return;
+            if (quizIndex > 0) { clearInterval(timerInterval); quizIndex--; renderQ(); }
+        };
         document.getElementById('btn-quiz-next').onclick = () => { if (quizIndex < quizQuestions.length - 1) { clearInterval(timerInterval); quizIndex++; renderQ(); } };
         document.getElementById('btn-quiz-finish').onclick = () => { clearInterval(timerInterval); finishQuiz(); };
 
@@ -872,22 +1002,26 @@
             document.getElementById('quiz-question').textContent = q.text;
             updateCorrectLive();
             const labels = ['A', 'B', 'C', 'D'];
-            const baseColors = [
-                'bg-white border-2 border-slate-200 hover:border-indigo-400 text-slate-800',
-                'bg-indigo-600 border-2 border-indigo-700 text-white shadow-md'
-            ];
+            const cols = ['bg-sky-500 hover:bg-sky-600', 'bg-indigo-500 hover:bg-indigo-600', 'bg-violet-500 hover:bg-violet-600', 'bg-purple-500 hover:bg-purple-600'];
             document.getElementById('quiz-options').innerHTML = q.options.map((opt, i) => `
-                <button type="button" data-idx="${i}" class="qopt flex items-center gap-3 p-4 rounded-2xl font-bold text-lg sm:text-xl transition ${q.userIdx === i ? baseColors[1] : baseColors[0]}">
-                    <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-extrabold ${q.userIdx === i ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}">${labels[i]}</span>
+                <button type="button" data-idx="${i}" class="qopt flex items-center gap-3 p-4 rounded-2xl text-white font-bold text-lg sm:text-xl bubble-shadow ${cols[i]} ${q.userIdx === i ? 'ring-4 ring-amber-300' : ''}">
+                    <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-sm">${labels[i]}</span>
                     <span>${opt}</span>
                 </button>`).join('');
             document.querySelectorAll('.qopt').forEach(b => b.onclick = () => selectAnswer(Number(b.dataset.idx)));
             renderQuizNav();
             clearInterval(timerInterval);
+
+            const freeBanner = document.getElementById('quiz-free-banner');
+            const timerBox = document.getElementById('quiz-timer-container');
             const bar = document.getElementById('quiz-timer-bar'), txt = document.getElementById('quiz-timer-text');
-            if (timerDisabled) {
-                bar.className = 'h-full bg-indigo-400'; bar.style.width = '100%'; txt.textContent = '∞'; return;
+            if (!isFastMode()) {
+                freeBanner.classList.remove('hidden');
+                timerBox.classList.add('hidden');
+                return;
             }
+            freeBanner.classList.add('hidden');
+            timerBox.classList.remove('hidden');
             timeLeft = quizDuration;
             bar.className = 'h-full bg-emerald-500 transition-all duration-75'; bar.style.width = '100%'; txt.textContent = `${timeLeft.toFixed(1)} dtk`;
             timerInterval = setInterval(() => {
@@ -920,6 +1054,7 @@
             const correct = quizQuestions.filter(q => q.userIdx !== null && q.userIdx === q.correctIdx).length;
             const wrong = 20 - correct;
             const score = correct * 5;
+            document.getElementById('res-mode-label').textContent = currentQuizMode;
             document.getElementById('res-score').textContent = score;
             document.getElementById('res-correct').textContent = correct;
             document.getElementById('res-wrong').textContent = wrong;
@@ -1064,17 +1199,12 @@
             });
             saveQuestions(); renderAdminQ(); e.target.reset(); toast('Soal pembagian berhasil ditambahkan!');
         };
-        document.getElementById('setting-disable-timer').addEventListener('change', (e) => {
-            document.getElementById('setting-duration-wrapper').classList.toggle('opacity-50', e.target.checked);
-            document.getElementById('setting-duration').disabled = e.target.checked;
-        });
         document.getElementById('form-quiz-settings').onsubmit = (e) => {
             e.preventDefault();
-            const disabled = document.getElementById('setting-disable-timer').checked;
             const val = Number(document.getElementById('setting-duration').value) || 5;
-            if (!disabled && (val < 3 || val > 120)) return toast('Masukkan durasi antara 3 hingga 120 detik!');
-            timerDisabled = disabled; quizDuration = val; saveSettings();
-            toast(disabled ? 'Durasi kuis dinonaktifkan (∞)!' : `Durasi kuis diubah menjadi ${val} detik/soal!`);
+            if (val < 3 || val > 120) return toast('Masukkan durasi antara 3 hingga 120 detik!');
+            timerDisabled = false; quizDuration = val; saveSettings();
+            toast(`Durasi Latihan Cepat Mencongak diubah menjadi ${val} detik/soal! (Latihan Mandiri tetap bebas tanpa timer)`);
         };
         document.getElementById('btn-export-csv').onclick = () => {
             const list = getFilteredScores();
