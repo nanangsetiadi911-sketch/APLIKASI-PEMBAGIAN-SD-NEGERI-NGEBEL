@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GEBYAR MENCONGAK SD NGEBEL - Pembagian</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            font-family: 'Poppins', 'Nunito', sans-serif;
-            background: linear-gradient(125deg, #dbeafe 0%, #fef9c3 38%, #ede9fe 72%, #fce7f3 100%);
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background: linear-gradient(125deg, #dbeafe 0%, #fef9c3 48%, #fce7f3 100%);
             min-height: 100vh;
         }
         .card-shadow { box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12); }
@@ -29,9 +29,35 @@
         .urgent-timer { animation: pulse-urgent 0.45s infinite; }
         @keyframes popIn { 0% { opacity: 0; transform: scale(0.96) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
         .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        /* Efek Zoom Global untuk Semua Tombol */
+        button {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease !important;
+        }
+        button:not(:disabled):hover {
+            transform: scale(1.03);
+        }
+        button:not(:disabled):active {
+            transform: scale(0.94);
+        }
+        @keyframes btnZoomClick {
+            0% { transform: scale(0.93); }
+            55% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .btn-zoom-pop {
+            animation: btnZoomClick 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased overflow-x-hidden">
+    <!-- Tombol Kontrol Musik Intro Ceria -->
+    <button type="button" id="btn-toggle-music" title="Aktifkan/Matikan Musik Ceria"
+        class="fixed top-4 right-4 z-40 px-3.5 py-2 rounded-full bg-white/90 backdrop-blur border border-indigo-200 shadow-md text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition flex items-center gap-1.5">
+        <span id="music-icon">🔊</span>
+        <span id="music-label" class="hidden sm:inline">Musik On</span>
+    </button>
+
     <div id="app" class="min-h-screen flex flex-col">
         <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
 
@@ -212,7 +238,7 @@
                     <div class="flex justify-between items-center mb-4">
                         <span class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-sm">Soal <span id="quiz-progress">1</span>/20</span>
                         <span id="quiz-mode-badge" class="px-3 py-1 rounded-xl bg-sky-50 text-sky-700 font-bold text-xs">Latihan Mandiri</span>
-                        <span class="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 font-bold text-sm">Benar: <span id="quiz-correct-live">0</span></span>
+                        <span id="quiz-correct-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 font-bold text-sm">Benar: <span id="quiz-correct-live">0</span></span>
                     </div>
 
                     <div class="mb-6">
@@ -239,6 +265,9 @@
 
                     <!-- Pilihan Ganda A/B/C/D -->
                     <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+
+                    <!-- Banner Feedback Jawaban (Benar / Salah / Waktu Habis) -->
+                    <div id="quiz-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-center font-bold text-sm border transition"></div>
 
                     <!-- Navigasi Nomor 1–20 -->
                     <div class="mt-6 pt-4 border-t border-slate-100 space-y-3">
@@ -674,6 +703,7 @@
         const firebaseConfig = {
             apiKey: "AIzaSyBluvUU8Vq2Ew_JiselEbvSK6Lvdr0nDW8",
             authDomain: "gebyar-mencongak-digital.firebaseapp.com",
+            databaseURL: "https://gebyar-mencongak-digital-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "gebyar-mencongak-digital",
             storageBucket: "gebyar-mencongak-digital.firebasestorage.app",
             messagingSenderId: "94459697408",
@@ -712,6 +742,11 @@
         let timerDisabled = Boolean(savedSettings.timerDisabled);
         let quizQuestions = [], quizIndex = 0;
         let timerInterval = null, timeLeft = 5.0;
+        let lastTickSec = -1;
+        let isShowingFeedback = false;
+        let isMusicMuted = false;
+        let introLoopInterval = null;
+        let introStep = 0;
 
         const saveScores = () => localStorage.setItem(LS_SCORES, JSON.stringify(allScores));
         const saveQuestions = () => localStorage.setItem(LS_QUESTIONS, JSON.stringify(customQuestions));
@@ -720,15 +755,207 @@
         function playSound(t) {
             try {
                 if (typeof Tone === 'undefined') return;
+                if (Tone.context && Tone.context.state !== 'running') {
+                    Tone.start().catch(() => {});
+                }
+                const now = Tone.now();
                 const s = new Tone.Synth().toDestination();
-                if (t === 'c') s.triggerAttackRelease("C5", "16n");
-                else s.triggerAttackRelease("A2", "8n");
+                if (t === 'c') {
+                    // Efek suara jawaban benar (melodi ceria)
+                    s.triggerAttackRelease("C5", "16n", now);
+                    s.triggerAttackRelease("E5", "16n", now + 0.08);
+                    s.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (t === 'w' || t === 'timeout') {
+                    // Efek suara terompet gagal (sad trombone / brass "womp-womp-womp-wooomp")
+                    const filter = new Tone.Filter(1200, "lowpass").toDestination();
+                    const brass = new Tone.Synth({
+                        oscillator: { type: 'sawtooth' },
+                        envelope: { attack: 0.05, decay: 0.15, sustain: 0.6, release: 0.3 }
+                    }).connect(filter);
+                    brass.volume.value = -2;
+                    // Urutan nada khas terompet sedih/gagal
+                    brass.triggerAttackRelease("D4", "8n", now);
+                    brass.triggerAttackRelease("C#4", "8n", now + 0.22);
+                    brass.triggerAttackRelease("C4", "8n", now + 0.44);
+                    // Nada terakhir sedikit meluncur turun (pitch bend effect)
+                    brass.triggerAttack("B3", now + 0.66);
+                    brass.frequency.rampTo("Bb3", 0.35, now + 0.72);
+                    brass.triggerRelease(now + 1.15);
+                } else if (t === 'tick') {
+                    // Efek suara detikan jam normal (keras & menegangkan seperti detak jantung)
+                    const kick = new Tone.MembraneSynth().toDestination();
+                    kick.volume.value = -2;
+                    kick.triggerAttackRelease("C2", "16n", now);
+                    s.volume.value = -2;
+                    s.triggerAttackRelease("A5", "32n", now);
+                } else if (t === 'tick-urgent') {
+                    // Efek suara detikan jam kritis saat sisa waktu <= 2 detik (sangat keras & tegang)
+                    const kick = new Tone.MembraneSynth().toDestination();
+                    kick.volume.value = 1;
+                    kick.triggerAttackRelease("E2", "16n", now);
+                    kick.triggerAttackRelease("G2", "16n", now + 0.15);
+                    s.volume.value = 1;
+                    s.triggerAttackRelease("F#6", "32n", now);
+                    s.triggerAttackRelease("G6", "32n", now + 0.15);
+                } else if (t === 'start') {
+                    // Efek suara mulai kuis
+                    s.triggerAttackRelease("G4", "16n", now);
+                    s.triggerAttackRelease("C5", "8n", now + 0.1);
+                } else if (t === 'click') {
+                    // Efek suara netral/sama untuk mode Latihan Mandiri
+                    s.volume.value = -8;
+                    s.triggerAttackRelease("E5", "32n", now);
+                } else if (t === 'type' || t === 'type-heavy') {
+                    // Efek suara ketikan keyboard komputer asli (zero-latency Web Audio API)
+                    const ctx = (Tone.context && Tone.context.rawContext) ? Tone.context.rawContext : Tone.getContext().rawContext;
+                    const t0 = ctx.currentTime;
+                    const isHeavy = (t === 'type-heavy');
+                    const jitter = 0.92 + Math.random() * 0.16;
+
+                    // 1. Transient plastik "tik/tak" sangat pendek (12ms)
+                    const bufSize = Math.floor(ctx.sampleRate * (isHeavy ? 0.028 : 0.014));
+                    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufSize; i++) {
+                        // Decay eksponensial cepat agar terdengar kering & renyah seperti tuts plastik
+                        const env = Math.pow(1 - i / bufSize, isHeavy ? 3.5 : 5);
+                        data[i] = (Math.random() * 2 - 1) * env;
+                    }
+
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime((isHeavy ? 1100 : 2800) * jitter, t0);
+                    bp.Q.setValueAtTime(isHeavy ? 1.4 : 2.2, t0);
+
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(isHeavy ? 0.65 : 0.48, t0);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t0 + (isHeavy ? 0.028 : 0.014));
+
+                    noise.connect(bp);
+                    bp.connect(gain);
+                    gain.connect(ctx.destination);
+                    noise.start(t0);
+
+                    // 2. Pantulan halus bodi keyboard (low-mid knock)
+                    const osc = ctx.createOscillator();
+                    const oscGain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime((isHeavy ? 140 : 210) * jitter, t0);
+                    osc.frequency.exponentialRampToValueAtTime(isHeavy ? 65 : 95, t0 + 0.018);
+
+                    oscGain.gain.setValueAtTime(isHeavy ? 0.25 : 0.14, t0);
+                    oscGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.018);
+
+                    osc.connect(oscGain);
+                    oscGain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + 0.02);
+                } else if (t === 'fanfare') {
+                    // Intro meriah saat selesai mengerjakan & melihat nilai
+                    const lead = new Tone.PolySynth(Tone.Synth).toDestination();
+                    lead.volume.value = -6;
+                    lead.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                    lead.triggerAttackRelease(["F4", "A4", "C5"], "8n", now + 0.16);
+                    lead.triggerAttackRelease(["G4", "B4", "D5"], "8n", now + 0.32);
+                    lead.triggerAttackRelease(["C5", "E5", "G5"], "2n", now + 0.48);
+                }
             } catch (e) {}
         }
+
+        // Melodi ambient/synth orisinal yang tenang, lembut, dan atmosferik
+        const introMelody = [
+            ["C4", "E4", "G4"], "B4", "G4", "E4",
+            ["A3", "C4", "E4"], "G4", "E4", "C4",
+            ["F3", "A3", "C4"], "E4", "C4", "A3",
+            ["G3", "B3", "D4"], "D4", "B3", null
+        ];
+        function startIntroMusic() {
+            if (isMusicMuted || introLoopInterval) return;
+            introLoopInterval = setInterval(() => {
+                if (isMusicMuted) return;
+                try {
+                    if (typeof Tone === 'undefined' || !Tone.context || Tone.context.state !== 'running') return;
+                    const note = introMelody[introStep % introMelody.length];
+                    if (note) {
+                        const pad = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'sine' },
+                            envelope: { attack: 0.4, decay: 0.5, sustain: 0.3, release: 1.5 }
+                        }).toDestination();
+                        pad.volume.value = -16;
+                        pad.triggerAttackRelease(note, "1n");
+                    }
+                    introStep++;
+                } catch (e) {}
+            }, 950);
+        }
+
+        function stopIntroMusic() {
+            if (introLoopInterval) {
+                clearInterval(introLoopInterval);
+                introLoopInterval = null;
+            }
+        }
+
+        // Aktifkan AudioContext saat interaksi pertama pengguna
+        document.addEventListener('pointerdown', () => {
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') {
+                    Tone.start().then(() => {
+                        const quizHidden = document.getElementById('view-quiz')?.classList.contains('hidden');
+                        if (quizHidden && !isMusicMuted) startIntroMusic();
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        }, { once: true });
+
+        // Efek suara ketikan khas keyboard komputer saat mengetik di kolom input
+        document.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA') {
+                const isHeavy = e.key === ' ' || e.key === 'Enter' || e.key === 'Backspace';
+                playSound(isHeavy ? 'type-heavy' : 'type');
+            }
+        });
+
+        // Efek suara & animasi zoom global setiap kali user mengklik tombol apapun
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn || btn.disabled) return;
+            // Animasi zoom membal
+            btn.classList.remove('btn-zoom-pop');
+            void btn.offsetWidth;
+            btn.classList.add('btn-zoom-pop');
+            // Hindari suara dobel pada tombol opsi jawaban kuis (karena sudah punya efek suara sendiri)
+            if (!btn.classList.contains('qopt')) {
+                playSound('click');
+            }
+        }, true);
+
+        document.getElementById('btn-toggle-music').onclick = () => {
+            isMusicMuted = !isMusicMuted;
+            document.getElementById('music-icon').textContent = isMusicMuted ? '🔇' : '🔊';
+            document.getElementById('music-label').textContent = isMusicMuted ? 'Musik Off' : 'Musik On';
+            if (isMusicMuted) {
+                stopIntroMusic();
+            } else {
+                try { if (typeof Tone !== 'undefined') Tone.start().catch(() => {}); } catch (e) {}
+                const quizHidden = document.getElementById('view-quiz')?.classList.contains('hidden');
+                if (quizHidden) startIntroMusic();
+            }
+        };
 
         const views = ['register', 'lobby', 'quiz', 'result', 'parent-report', 'admin'];
         function showView(id) {
             views.forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== id));
+            if (id === 'quiz' || id === 'result') {
+                stopIntroMusic();
+            } else {
+                startIntroMusic();
+            }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
         const toast = (m) => {
@@ -941,14 +1168,18 @@
 
         // Kuis
         function startQuiz(modeLabel) {
+            playSound('start');
             currentQuizMode = modeLabel;
             const badge = document.getElementById('quiz-mode-badge');
             badge.textContent = modeLabel;
             badge.className = isFastMode()
                 ? 'px-3 py-1 rounded-xl bg-violet-100 text-violet-700 font-bold text-xs'
                 : 'px-3 py-1 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs';
+            // Sembunyikan jumlah soal benar saat mode Latihan Mandiri
+            document.getElementById('quiz-correct-badge')?.classList.toggle('hidden', !isFastMode());
             quizQuestions = buildQuizSession(playerProfile.level);
             quizIndex = 0;
+            isShowingFeedback = false;
             showView('quiz'); renderQ();
         }
         document.getElementById('btn-start-mandiri').onclick = () => openVerifyModal('Latihan Mandiri');
@@ -958,37 +1189,45 @@
             const fast = isFastMode();
             const grid = document.getElementById('quiz-nav-grid');
             const prevBtn = document.getElementById('btn-quiz-prev');
+            const nextBtn = document.getElementById('btn-quiz-next');
+            const finishBtn = document.getElementById('btn-quiz-finish');
             const lockNote = document.getElementById('quiz-lock-note');
 
             prevBtn.classList.toggle('hidden', fast);
+            nextBtn.classList.toggle('hidden', fast);
+            finishBtn.classList.toggle('hidden', fast);
+            grid.classList.toggle('hidden', fast);
             lockNote.classList.toggle('hidden', !fast);
+            if (fast) {
+                lockNote.textContent = '🔒 Pada mode Latihan Cepat Mencongak, tombol navigasi & selesai disembunyikan agar kamu fokus menyelesaikan semua 20 soal.';
+                return;
+            }
 
             grid.innerHTML = quizQuestions.map((q, i) => {
                 let cls = 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50';
-                const locked = fast && i < quizIndex;
                 if (i === quizIndex) cls = 'bg-indigo-600 text-white border-indigo-700';
                 else if (q.userIdx !== null) cls = 'bg-sky-100 text-sky-800 border-sky-300';
-                if (locked) cls = 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed';
-                return `<button type="button" data-idx="${i}" ${locked ? 'disabled' : ''} class="quiz-nav-btn py-1.5 rounded-lg border font-bold text-xs transition ${cls}">${i + 1}</button>`;
+                return `<button type="button" data-idx="${i}" class="quiz-nav-btn py-1.5 rounded-lg border font-bold text-xs transition ${cls}">${i + 1}</button>`;
             }).join('');
             grid.querySelectorAll('.quiz-nav-btn').forEach(b => {
-                if (b.disabled) return;
                 b.onclick = () => {
                     const target = Number(b.dataset.idx);
-                    if (fast && target < quizIndex) return;
                     clearInterval(timerInterval);
                     quizIndex = target;
                     renderQ();
                 };
             });
             prevBtn.disabled = quizIndex === 0;
-            document.getElementById('btn-quiz-next').disabled = quizIndex >= quizQuestions.length - 1;
+            nextBtn.disabled = quizIndex >= quizQuestions.length - 1;
         }
         document.getElementById('btn-quiz-prev').onclick = () => {
             if (isFastMode()) return;
             if (quizIndex > 0) { clearInterval(timerInterval); quizIndex--; renderQ(); }
         };
-        document.getElementById('btn-quiz-next').onclick = () => { if (quizIndex < quizQuestions.length - 1) { clearInterval(timerInterval); quizIndex++; renderQ(); } };
+        document.getElementById('btn-quiz-next').onclick = () => {
+            if (isFastMode()) return;
+            if (quizIndex < quizQuestions.length - 1) { clearInterval(timerInterval); quizIndex++; renderQ(); }
+        };
         document.getElementById('btn-quiz-finish').onclick = () => { clearInterval(timerInterval); finishQuiz(); };
 
         function updateCorrectLive() {
@@ -1000,6 +1239,9 @@
             const q = quizQuestions[quizIndex];
             document.getElementById('quiz-progress').textContent = quizIndex + 1;
             document.getElementById('quiz-question').textContent = q.text;
+            const fb = document.getElementById('quiz-feedback');
+            if (fb) { fb.classList.add('hidden'); fb.textContent = ''; }
+            isShowingFeedback = false;
             updateCorrectLive();
             const labels = ['A', 'B', 'C', 'D'];
             const cols = ['bg-sky-500 hover:bg-sky-600', 'bg-indigo-500 hover:bg-indigo-600', 'bg-violet-500 hover:bg-violet-600', 'bg-purple-500 hover:bg-purple-600'];
@@ -1023,34 +1265,98 @@
             freeBanner.classList.add('hidden');
             timerBox.classList.remove('hidden');
             timeLeft = quizDuration;
+            lastTickSec = Math.ceil(timeLeft);
             bar.className = 'h-full bg-emerald-500 transition-all duration-75'; bar.style.width = '100%'; txt.textContent = `${timeLeft.toFixed(1)} dtk`;
             timerInterval = setInterval(() => {
                 timeLeft = Math.max(0, timeLeft - 0.1);
                 bar.style.width = `${(timeLeft / quizDuration) * 100}%`;
                 txt.textContent = `${timeLeft.toFixed(1)} dtk`;
+                const currentSec = Math.ceil(timeLeft);
+                if (currentSec < lastTickSec && timeLeft > 0) {
+                    lastTickSec = currentSec;
+                    playSound(timeLeft <= 2 ? 'tick-urgent' : 'tick');
+                }
                 if (timeLeft <= 2 && timeLeft > 0) bar.classList.add('urgent-timer');
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
-                    if (quizIndex < 19) { quizIndex++; renderQ(); }
-                    else finishQuiz();
+                    handleTimeout();
                 }
             }, 100);
         }
 
+        function showFeedback(type, q) {
+            isShowingFeedback = true;
+            const labels = ['A', 'B', 'C', 'D'];
+            const correctLabel = labels[q.correctIdx];
+            const correctText = q.options[q.correctIdx];
+            const fb = document.getElementById('quiz-feedback');
+            const optBtns = document.querySelectorAll('.qopt');
+
+            optBtns.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correctIdx) {
+                    btn.classList.add('ring-4', 'ring-emerald-400', 'scale-[1.02]');
+                } else if (i === q.userIdx && q.userIdx !== q.correctIdx) {
+                    btn.classList.add('ring-4', 'ring-rose-400', 'opacity-75');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (type === 'correct') {
+                fb.className = 'mt-4 p-3.5 rounded-2xl text-center font-bold text-sm border bg-emerald-50 border-emerald-200 text-emerald-700 animate-pop';
+                fb.innerHTML = `✅ Jawabanmu Benar! (${correctLabel}. ${correctText})`;
+            } else if (type === 'timeout') {
+                fb.className = 'mt-4 p-3.5 rounded-2xl text-center font-bold text-sm border bg-amber-50 border-amber-300 text-amber-800 animate-pop';
+                fb.innerHTML = `⏰ Waktu Habis! Jawaban yang benar adalah <u>${correctLabel}. ${correctText}</u>`;
+            } else {
+                fb.className = 'mt-4 p-3.5 rounded-2xl text-center font-bold text-sm border bg-rose-50 border-rose-200 text-rose-700 animate-pop';
+                fb.innerHTML = `❌ Kurang Tepat! Jawaban yang benar adalah <u>${correctLabel}. ${correctText}</u>`;
+            }
+        }
+
+        function handleTimeout() {
+            if (isShowingFeedback) return;
+            const q = quizQuestions[quizIndex];
+            playSound('timeout');
+            showFeedback('timeout', q);
+            setTimeout(() => {
+                if (quizIndex < 19) { quizIndex++; renderQ(); }
+                else finishQuiz();
+            }, 1400);
+        }
+
         function selectAnswer(idx) {
+            if (isShowingFeedback) return;
             clearInterval(timerInterval);
             const q = quizQuestions[quizIndex];
             q.userIdx = idx;
-            playSound(idx === q.correctIdx ? 'c' : 'w');
+            const isCorrect = idx === q.correctIdx;
+            if (!isFastMode()) {
+                // Pada mode Latihan Mandiri: suara sama/netral & langsung lanjut tanpa memberitahu benar/salah
+                playSound('click');
+                if (quizIndex < 19) {
+                    quizIndex++;
+                    renderQ();
+                } else {
+                    finishQuiz();
+                }
+                return;
+            }
+            playSound(isCorrect ? 'c' : 'w');
             updateCorrectLive();
+            showFeedback(isCorrect ? 'correct' : 'wrong', q);
+            const delay = isCorrect ? 650 : 1400;
             if (quizIndex < 19) {
-                setTimeout(() => { quizIndex++; renderQ(); }, 250);
+                setTimeout(() => { quizIndex++; renderQ(); }, delay);
             } else {
-                renderQ();
+                setTimeout(() => { finishQuiz(); }, delay);
             }
         }
 
         function finishQuiz() {
+            stopIntroMusic();
+            clearInterval(timerInterval);
             const correct = quizQuestions.filter(q => q.userIdx !== null && q.userIdx === q.correctIdx).length;
             const wrong = 20 - correct;
             const score = correct * 5;
@@ -1070,8 +1376,9 @@
             });
             saveScores();
             showView('result');
+            playSound('fanfare');
         }
-        document.getElementById('btn-play-again').onclick = () => startQuiz(currentQuizMode);
+        document.getElementById('btn-play-again').onclick = () => openVerifyModal(currentQuizMode);
         document.getElementById('btn-back-lobby').onclick = () => { renderStudentHome(); showView('lobby'); };
 
         // Dashboard Guru Tabs
