@@ -45,6 +45,12 @@
     </style>
 </head>
 <body class="text-slate-800 antialiased overflow-x-hidden">
+    <!-- Indikator Status Cloud Sinkronisasi -->
+    <div id="cloud-status-badge" class="fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200 shadow-sm text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="cloud-status-text">Menghubungkan Cloud...</span>
+    </div>
+
     <div id="app" class="min-h-screen flex flex-col">
         <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
 
@@ -74,8 +80,8 @@
                     <!-- Tab Siswa -->
                     <form id="form-reg-siswa" class="reg-form-panel space-y-4">
                         <div>
-                            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">NISN (10 Digit)</label>
-                            <input type="text" id="siswa-nisn" required inputmode="numeric" maxlength="10" placeholder="Contoh: 0123456789"
+                            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">NIS</label>
+                            <input type="text" id="siswa-nisn" required inputmode="numeric" placeholder="Contoh: 12345"
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none text-sm font-medium transition">
                         </div>
                         <div>
@@ -102,7 +108,7 @@
                     <!-- Tab Orang Tua (Pilih Wali Murid Kelas 1–6 SD) -->
                     <form id="form-reg-ortu" class="reg-form-panel hidden space-y-4">
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 leading-relaxed">
-                            💡 Pilih <b>Wali Murid Kelas</b> untuk memantau peringkat siswa di kelas anak Anda, serta masukkan <b>NISN</b> di dalam portal untuk melihat riwayat nilai.
+                            💡 Pilih <b>Wali Murid Kelas</b> untuk memantau peringkat siswa di kelas anak Anda, serta masukkan <b>NIS</b> di dalam portal untuk melihat riwayat nilai.
                         </div>
                         <div>
                             <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Pilih Wali Murid Kelas</label>
@@ -123,7 +129,7 @@
                     <!-- Tab Guru -->
                     <form id="form-reg-guru" class="reg-form-panel hidden space-y-4">
                         <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-800">
-                            🔑 <b>Akun Guru:</b><br>Username: <b>guru</b> | Password: <b>guru</b>
+                            🔑 <b>Akun Demo Guru:</b><br>Username: <b>guru</b> | Password: <b>guru</b>
                         </div>
                         <div>
                             <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Username</label>
@@ -249,7 +255,7 @@
                         <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-2xl flex items-center justify-center">🎒</div>
                         <div>
                             <h2 id="lobby-fullname" class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Siswa</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">Kelas <span id="lobby-kelas"></span> SD • NISN: <span id="lobby-nisn"></span></p>
+                            <p class="text-xs sm:text-sm text-slate-500">Kelas <span id="lobby-kelas"></span> SD • NIS: <span id="lobby-nisn"></span></p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -446,7 +452,7 @@
                 <div id="admin-tab-live" class="admin-panel bg-white rounded-3xl p-5 sm:p-6 soft-shadow">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
-                            <input type="text" id="filter-search" placeholder="Cari Nama / NISN..."
+                            <input type="text" id="filter-search" placeholder="Cari Nama / NIS..."
                                 class="w-full sm:w-64 px-4 py-2 rounded-xl border border-slate-200 focus:border-indigo-400 focus:outline-none text-sm">
                             <select id="filter-kelas" class="px-4 py-2 rounded-xl border border-slate-200 focus:border-indigo-400 focus:outline-none text-sm bg-white font-medium">
                                 <option value="ALL">Semua Kelas</option>
@@ -472,7 +478,7 @@
                             <thead class="text-xs text-slate-500 uppercase border-b border-slate-100">
                                 <tr>
                                     <th class="p-3">WAKTU</th>
-                                    <th class="p-3">NISN</th>
+                                    <th class="p-3">NIS</th>
                                     <th class="p-3">NAMA SISWA</th>
                                     <th class="p-3">KELAS</th>
                                     <th class="p-3">MODE</th>
@@ -502,7 +508,7 @@
                             <thead class="text-xs text-slate-500 uppercase border-b border-slate-100">
                                 <tr>
                                     <th class="p-3">RANK</th>
-                                    <th class="p-3">NISN</th>
+                                    <th class="p-3">NIS</th>
                                     <th class="p-3">NAMA SISWA</th>
                                     <th class="p-3">KELAS</th>
                                     <th class="p-3 text-center">JUMLAH KUIS</th>
@@ -520,7 +526,7 @@
                         <table class="w-full text-sm text-left">
                             <thead class="text-xs text-slate-500 uppercase border-b border-slate-100">
                                 <tr>
-                                    <th class="p-3">NISN</th>
+                                    <th class="p-3">NIS</th>
                                     <th class="p-3">NAMA SISWA</th>
                                     <th class="p-3">KELAS</th>
                                     <th class="p-3 text-center">JUMLAH PENGERJAAN</th>
@@ -614,7 +620,7 @@
             <div id="verify-step-1" class="p-6 space-y-4">
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm">
                     <div class="flex justify-between"><span class="text-slate-500">Nama Siswa</span><span id="v-nama" class="font-bold text-slate-800">-</span></div>
-                    <div class="flex justify-between"><span class="text-slate-500">NISN</span><span id="v-nisn" class="font-mono font-bold text-slate-800">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">NIS</span><span id="v-nisn" class="font-mono font-bold text-slate-800">-</span></div>
                     <div class="flex justify-between"><span class="text-slate-500">Kelas</span><span id="v-kelas" class="font-bold text-slate-800">-</span></div>
                     <hr class="border-slate-200">
                     <div class="flex justify-between"><span class="text-slate-500">Mode Latihan</span><span id="v-mode" class="font-bold text-indigo-600">-</span></div>
@@ -716,43 +722,64 @@
             allScores = SEED_SCORES;
             localStorage.setItem(LS_SCORES, JSON.stringify(allScores));
         }
+
         let customQuestions = JSON.parse(localStorage.getItem(LS_QUESTIONS) || '[]');
         let savedSettings = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{"duration":5}');
-
         let playerProfile = null;
         let currentQuizMode = 'Latihan Mandiri';
         let quizDuration = Number(savedSettings.duration) || 5;
         let quizQuestions = [], quizIndex = 0;
         let timerInterval = null, timeLeft = 5.0, answering = false;
 
-        const isFastMode = () => currentQuizMode === 'Latihan Cepat Mencongak';
         const saveScores = () => localStorage.setItem(LS_SCORES, JSON.stringify(allScores));
         const saveQuestions = () => localStorage.setItem(LS_QUESTIONS, JSON.stringify(customQuestions));
         const saveSettings = () => localStorage.setItem(LS_SETTINGS, JSON.stringify({ duration: quizDuration }));
+        const isFastMode = () => currentQuizMode === 'Latihan Cepat Mencongak';
 
         function refreshActiveViews() {
-            const isLobby = !document.getElementById('view-lobby').classList.contains('hidden');
-            const isParent = !document.getElementById('view-parent-report').classList.contains('hidden');
-            const isAdmin = !document.getElementById('view-admin').classList.contains('hidden');
-            if (isLobby && playerProfile) renderStudentHome();
-            if (isParent) renderParentRanking();
-            if (isAdmin) renderAdminAll();
+            if (!document.getElementById('view-lobby')?.classList.contains('hidden')) renderStudentHome();
+            if (!document.getElementById('view-parent-report')?.classList.contains('hidden')) renderParentRanking();
+            if (!document.getElementById('view-admin')?.classList.contains('hidden')) renderAdminAll();
+        }
+
+        function setCloudStatus(state, text) {
+            const dot = document.getElementById('cloud-status-dot');
+            const label = document.getElementById('cloud-status-text');
+            if (!dot || !label) return;
+            label.textContent = text;
+            if (state === 'ok') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else if (state === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+            }
         }
 
         function initCloudSync() {
-            if (!auth || !db) return;
-            signInAnonymously(auth).catch((e) => console.warn("Auth warning:", e));
+            if (!auth || !db) {
+                setCloudStatus('error', 'Mode Offline');
+                return;
+            }
+            signInAnonymously(auth).catch((e) => {
+                console.warn("Auth warning:", e);
+                setCloudStatus('error', 'Auth Gagal');
+            });
             onAuthStateChanged(auth, (user) => {
                 if (!user) return;
                 fbUser = user;
                 onSnapshot(scoresCol(), (snap) => {
+                    setCloudStatus('ok', 'Cloud Terhubung');
                     const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     if (list.length > 0) {
                         allScores = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                         saveScores();
                         refreshActiveViews();
                     }
-                }, (err) => console.warn("Firestore scores error:", err));
+                }, (err) => {
+                    console.warn("Firestore scores error:", err);
+                    setCloudStatus('error', 'Gagal Sinkronisasi');
+                });
                 onSnapshot(questionsCol(), (snap) => {
                     customQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     saveQuestions();
@@ -951,7 +978,7 @@
                         <span class="text-xl w-7 text-center font-bold text-slate-500">${medals[i] || (i + 1)}</span>
                         <div>
                             <p class="font-bold text-slate-800 text-sm sm:text-base leading-tight">${r.fullName}</p>
-                            <p class="text-xs text-slate-500">NISN: ${r.nisn} • ${r.count} Kuis</p>
+                            <p class="text-xs text-slate-500">NIS: ${r.nisn} • ${r.count} Kuis</p>
                         </div>
                     </div>
                     <div class="text-right">
@@ -1008,7 +1035,7 @@
                         <span class="text-xl w-7 text-center font-bold text-slate-500">${medals[i] || (i + 1)}</span>
                         <div>
                             <p class="font-bold text-slate-800 text-sm sm:text-base leading-tight">${r.fullName}</p>
-                            <p class="text-xs text-slate-500">NISN: ${r.nisn} • ${r.count} Kuis</p>
+                            <p class="text-xs text-slate-500">NIS: ${r.nisn} • ${r.count} Kuis</p>
                         </div>
                     </div>
                     <div class="text-right">
@@ -1319,7 +1346,7 @@
             const list = getFilteredScores();
             if (!list.length) return toast('Belum ada data nilai untuk diexport.');
             const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const rows = [['WAKTU', 'NISN', 'NAMA SISWA', 'KELAS', 'MODE', 'BENAR', 'SALAH', 'NILAI'].join(',')];
+            const rows = [['WAKTU', 'NIS', 'NAMA SISWA', 'KELAS', 'MODE', 'BENAR', 'SALAH', 'NILAI'].join(',')];
             list.forEach(s => rows.push([esc(fmtDate(s.createdAt)), esc(s.nisn || '-'), esc(s.fullName || '-'), esc(`Kelas ${s.kelas || '-'} SD`), esc(s.mode || '-'), s.correct ?? 0, s.wrong ?? 0, s.score ?? 0].join(',')));
             const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
