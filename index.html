@@ -162,6 +162,74 @@
                 </div>
             </section>
 
+            <!-- 2. PORTAL ORANG TUA MURID -->
+            <section id="view-parent-report" class="hidden w-full max-w-4xl space-y-5 animate-pop">
+                <div class="bg-white rounded-3xl px-5 sm:px-6 py-4 soft-shadow flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center">👨‍👩‍👧</div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800">Portal Orang Tua Murid</h2>
+                            <p id="parent-class-label" class="text-xs sm:text-sm text-amber-600 font-semibold">Orang Tua Murid Kelas 1 SD</p>
+                        </div>
+                    </div>
+                    <button id="btn-parent-back" class="btn-zoom px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm transition">
+                        Keluar
+                    </button>
+                </div>
+
+                <!-- Cari Perkembangan Nilai Anak Berdasarkan NIS -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 soft-shadow">
+                    <h3 class="text-base font-bold text-slate-800 mb-3">🔍 Cari Perkembangan Nilai Anak</h3>
+                    <form id="form-parent-search-nis" class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="parent-search-nis" required inputmode="numeric" placeholder="Masukkan NIS anak..."
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:outline-none text-sm font-medium">
+                        <button type="submit" class="btn-zoom px-5 py-2.5 rounded-xl btn-orange-amber text-white font-bold text-sm shadow-sm">
+                            Cari Nilai
+                        </button>
+                    </form>
+                    <div id="parent-search-result" class="hidden mt-5 space-y-4">
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                                <p class="text-[11px] font-bold text-slate-500">Total Latihan</p>
+                                <p id="p-total" class="text-2xl font-bold text-slate-800">0</p>
+                            </div>
+                            <div class="bg-amber-50 rounded-2xl p-3 border border-amber-100">
+                                <p class="text-[11px] font-bold text-amber-600">Rata-rata</p>
+                                <p id="p-avg" class="text-2xl font-bold text-amber-700">0</p>
+                            </div>
+                            <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-100">
+                                <p class="text-[11px] font-bold text-emerald-600">Tertinggi</p>
+                                <p id="p-max" class="text-2xl font-bold text-emerald-700">0</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                                    <tr>
+                                        <th class="p-3">Waktu</th>
+                                        <th class="p-3">Nama</th>
+                                        <th class="p-3">Mode</th>
+                                        <th class="p-3 text-right">Nilai</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parent-history-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Peringkat Siswa Per Kelas -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 soft-shadow">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span>🏆</span> Peringkat Siswa
+                        </h3>
+                        <span id="parent-rank-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Kelas 1 SD</span>
+                    </div>
+                    <div id="parent-class-ranking" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+                </div>
+            </section>
+
             <!-- 3. BERANDA SISWA -->
             <section id="view-lobby" class="hidden w-full max-w-4xl space-y-6 animate-pop">
                 <div class="bg-white rounded-3xl px-5 sm:px-6 py-4 soft-shadow flex items-center justify-between gap-3">
@@ -213,7 +281,6 @@
                                 <tr>
                                     <th class="p-3">Waktu</th>
                                     <th class="p-3">Mode</th>
-                                    <th class="p-3 text-center">Benar/Salah</th>
                                     <th class="p-3 text-right">Nilai</th>
                                 </tr>
                             </thead>
@@ -482,7 +549,7 @@
         <div class="w-full max-w-md bg-white rounded-3xl card-shadow overflow-hidden animate-pop">
             <div class="header-gradient px-6 py-4 text-white text-center">
                 <h3 class="text-lg font-bold leading-tight">Persiapan Mengerjakan Soal</h3>
-                <p id="v-mode-subtitle" class="text-xs text-sky-100 mt-0.5">Latihan Mandiri • 20 Soal</p>
+                <p id="v-mode-subtitle" class="text-xs text-sky-100 mt-0.5">Latihan Mencongak • 20 Soal</p>
             </div>
             <div class="p-6 space-y-4">
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm space-y-1.5">
@@ -791,6 +858,7 @@
         };
         const getLv = (k) => String(parseInt(k) || 1);
         const fmtDate = (ts) => ts ? new Date(ts).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+
         // Generator Soal Pembagian (Terpisah Kelas 1 sampai 6)
         function generateQuestion(kelas) {
             const k = parseInt(kelas) || 1;
@@ -867,15 +935,14 @@
                     <p class="text-xl font-bold text-indigo-600">${r.avg}</p>
                 </div>`).join('') || '<p class="text-sm text-slate-400 text-center py-3">Belum ada peringkat untuk kelas ini.</p>';
 
-            // Perkembangan Nilai Saya
+            // Perkembangan Nilai Saya (tanpa membocorkan jumlah benar/salah)
             const mine = allScores.filter(s => String(s.nis) === String(playerProfile.nis)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             document.getElementById('lobby-my-history-tbody').innerHTML = mine.map(s => `
                 <tr>
                     <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${fmtDate(s.createdAt)}</td>
-                    <td class="p-3 text-xs font-semibold">${s.mode || 'Latihan Mandiri'}</td>
-                    <td class="p-3 text-center"><span class="text-emerald-600 font-bold">${s.correct ?? 0}</span> / <span class="text-rose-500 font-bold">${s.wrong ?? 0}</span></td>
+                    <td class="p-3 text-xs font-semibold">${s.mode || 'Latihan Mencongak'}</td>
                     <td class="p-3 text-right font-bold text-indigo-600">${s.score ?? 0}</td>
-                </tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada riwayat nilai.</td></tr>';
+                </tr>`).join('') || '<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada riwayat nilai.</td></tr>';
         }
         document.getElementById('btn-logout-siswa').onclick = () => { playerProfile = null; clearInterval(timerInterval); showView('register'); };
 
@@ -926,16 +993,15 @@
                 <tr>
                     <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${fmtDate(s.createdAt)}</td>
                     <td class="p-3 font-bold">${s.fullName}</td>
-                    <td class="p-3 text-xs">${s.mode || 'Latihan Mandiri'}</td>
-                    <td class="p-3 text-center"><span class="text-emerald-600 font-bold">${s.correct ?? 0}</span> / <span class="text-rose-500 font-bold">${s.wrong ?? 0}</span></td>
+                    <td class="p-3 text-xs">${s.mode || 'Latihan Mencongak'}</td>
                     <td class="p-3 text-right font-bold text-indigo-600">${s.score ?? 0}</td>
-                </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada riwayat nilai untuk NIS tersebut.</td></tr>';
+                </tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada riwayat nilai untuk NIS tersebut.</td></tr>';
             document.getElementById('parent-search-result').classList.remove('hidden');
         });
         const btnParentBack = document.getElementById('btn-parent-back');
         if (btnParentBack) btnParentBack.onclick = () => showView('register');
 
-        // Login Guru
+        // Toggle Password Guru (Ikon Mata Tertutup saat tersembunyi, Mata Terbuka saat terlihat)
         const guruPassInput = document.getElementById('guru-password');
         const btnToggleGuruPass = document.getElementById('btn-toggle-guru-pass');
         const iconEyeOpen = document.getElementById('icon-eye-open');
@@ -949,6 +1015,7 @@
             });
         }
 
+        // Login Guru
         document.getElementById('form-reg-guru').addEventListener('submit', (e) => {
             e.preventDefault();
             const u = document.getElementById('guru-username').value.trim();
@@ -968,7 +1035,7 @@
         });
         document.getElementById('btn-admin-exit').onclick = () => showView('register');
 
-        // Modal Verifikasi Sederhana (Tanpa PIN)
+        // Modal Verifikasi Sederhana (Tanpa PIN, dengan tombol Batalkan merah)
         function openVerifyModal() {
             if (!playerProfile) return;
             const totalWaktu = fastQuizDuration * quizQuestionCount;
@@ -1104,7 +1171,7 @@
             answering = true;
             if (quizTimerMode === 'per_soal') clearInterval(timerInterval);
             quizQuestions[quizIndex].userIdx = idx;
-            playTone(540, 0.06, 'triangle'); // Efek netral agar tidak membocorkan benar/salah
+            playTone(540, 0.06, 'triangle');
             setTimeout(() => {
                 if (quizIndex < quizQuestions.length - 1) { quizIndex++; renderQ(); }
                 else { answering = false; renderQ(); }
@@ -1154,7 +1221,7 @@
                     <td class="p-3 font-mono text-xs">${s.nis || '-'}</td>
                     <td class="p-3 font-bold">${s.fullName || '-'}</td>
                     <td class="p-3">Kelas ${s.kelas || '-'}</td>
-                    <td class="p-3 text-xs">${s.mode || 'Latihan Mandiri'}</td>
+                    <td class="p-3 text-xs">${s.mode || 'Latihan Mencongak'}</td>
                     <td class="p-3 text-right font-bold text-indigo-600">${s.score ?? 0}</td>
                 </tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data nilai.</td></tr>';
 
